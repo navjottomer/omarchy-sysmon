@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "navjottomer.sysmon",
   "name": "System monitor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "navjottomer",
   "license": "MIT",
   "description": "CPU, memory, GPU, disk and network at a glance, with warnings, history graphs, top processes and a shortcut to btop",
