@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Grouped CPU / memory / GPU / disk / network module. Fed by
@@ -36,7 +37,7 @@ Panel {
 
   readonly property string ff: bar ? bar.fontFamily : Style.font.family
   readonly property color dimForeground: Qt.darker(barForeground, 1.4)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
 
   // ---------- Settings ----------
   readonly property var metricKeys: ["cpu", "memory", "gpu", "disk", "temperature"]
@@ -608,7 +609,7 @@ Panel {
     property var values: []
     property var values2: []
     property real maxValue: 0
-    property color lineColor: Color.accent
+    property color lineColor: Commons.Color.accent
     property color lineColor2: root.dimForeground
 
     width: parent ? parent.width : 0
@@ -1001,7 +1002,7 @@ Panel {
                   radius: Style.space(2)
                   // A pinned core is worth spotting at a glance, and the bar
                   // already owns a colour that means exactly that.
-                  color: parent.load >= 85 ? root.urgent : Color.accent
+                  color: parent.load >= 85 ? root.urgent : Commons.Color.accent
                   opacity: 0.85
 
                   Behavior on height {
