@@ -247,7 +247,11 @@ refresh_df() {
   mounts="" root_pct=0
   # Btrfs subvolumes all report the same filesystem, so list each backing
   # device once — shortest mountpoint wins, which is the one worth naming.
-  while read -r source target used size pcent; do
+  # Mount points can contain spaces (external drives get their label as the
+  # directory name, e.g. /run/media/$USER/TOSHIBA EXT), so awk separates the
+  # columns and passes them on delimited by ASCII unit separator instead of
+  # splitting the path on whitespace.
+  while IFS=$'\x1f' read -r target source used size pcent; do
     # AppImages mount their read-only image at /tmp/.mount_XXXX as
     # fuse.<name>.AppImage, which -x squashfs can't catch; always "100% full".
     [[ $target == */.mount_* ]] && continue
@@ -264,7 +268,16 @@ refresh_df() {
     mounts+="${mounts:+,}$entry"
   done < <(df -h --output=source,target,used,size,pcent \
     -x tmpfs -x devtmpfs -x efivarfs -x squashfs -x overlay -x fuse.portal 2>/dev/null |
-    tail -n +2 | awk '{ print length($2), $0 }' | sort -n -k1,1 -k3,3 | cut -d" " -f2-)
+    awk 'NR > 1 {
+      source = $1
+      pcent = $NF
+      size = $(NF - 1)
+      used = $(NF - 2)
+      target = $0
+      sub(/^[[:space:]]*[^[:space:]]+[[:space:]]+/, "", target)
+      sub(/[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]+[^[:space:]]+[[:space:]]*$/, "", target)
+      printf "%d\037%s\037%s\037%s\037%s\037%s\n", length(target), target, source, used, size, pcent
+    }' | LC_ALL=C sort -t $'\x1f' -k1,1n -k2,2 -k3,3 | cut -d $'\x1f' -f2-)
 }
 
 # NVMe drives report their own temperature and the limit they are rated for,
