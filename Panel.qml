@@ -466,6 +466,13 @@ Panel {
         color: root.dimForeground
         font.family: root.ff
         font.pixelSize: Style.font.bodySmall
+        // Long mount points wrap instead of running under the right-aligned
+        // value; anything past two lines is elided.
+        width: Math.max(0, statRow.width - Style.space(13) - leftGroup.spacing
+                        - valueText.implicitWidth - Style.space(12))
+        wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+        maximumLineCount: 2
+        elide: Text.ElideRight
       }
     }
 
